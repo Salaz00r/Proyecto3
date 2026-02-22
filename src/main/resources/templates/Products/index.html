@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiTienda — Administrar Productos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f8f7f4; color: #1a1a1a; }
+
+        nav {
+            background: white; border-bottom: 1px solid #e8e4df;
+            padding: 0 40px; height: 60px;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .logo { font-size: 1.2rem; font-weight: 700; color: #1a1a1a; text-decoration: none; }
+        .logo span { color: #e05c2a; }
+        .nav-links { display: flex; gap: 32px; list-style: none; }
+        .nav-links a { text-decoration: none; color: #666; font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+        .nav-links a:hover { color: #1a1a1a; }
+        .nav-links a.active { color: #1a1a1a; font-weight: 600; }
+        .nav-right { display: flex; align-items: center; gap: 12px; }
+        .nav-admin {
+            background: #1a1a1a; color: white; text-decoration: none;
+            padding: 7px 18px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+        }
+
+        /* PAGE */
+        .page-header {
+            padding: 32px 40px; background: white;
+            border-bottom: 1px solid #e8e4df;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .breadcrumb { display: flex; align-items: center; gap: 6px; color: #999; font-size: 0.8rem; margin-bottom: 8px; }
+        .breadcrumb a { color: #999; text-decoration: none; }
+        .breadcrumb a:hover { color: #1a1a1a; }
+        .page-title { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.01em; }
+        .btn-create {
+            background: #e05c2a; color: white; border: none;
+            padding: 10px 22px; border-radius: 8px; font-size: 0.9rem;
+            font-weight: 600; cursor: pointer; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 8px;
+            transition: background 0.2s; font-family: 'Inter', sans-serif;
+        }
+        .btn-create:hover { background: #c94d1e; }
+
+        /* STATS */
+        .stats-bar {
+            display: flex; gap: 16px; padding: 24px 40px;
+        }
+        .stat-card {
+            background: white; border: 1px solid #e8e4df; border-radius: 12px;
+            padding: 16px 24px; display: flex; align-items: center; gap: 16px;
+        }
+        .stat-icon { font-size: 1.8rem; }
+        .stat-num { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; }
+        .stat-label { color: #999; font-size: 0.8rem; margin-top: 2px; }
+
+        /* TOOLBAR */
+        .toolbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 40px 20px;
+        }
+        .search-box {
+            border: 1px solid #e0dbd4; border-radius: 8px; padding: 8px 14px;
+            font-size: 0.85rem; background: white; color: #1a1a1a;
+            width: 260px; font-family: 'Inter', sans-serif;
+        }
+        .search-box:focus { outline: none; border-color: #e05c2a; }
+        .sort-sel {
+            border: 1px solid #e0dbd4; border-radius: 8px; padding: 8px 12px;
+            font-size: 0.85rem; font-family: 'Inter', sans-serif;
+            background: white; cursor: pointer;
+        }
+
+        /* TABLE */
+        .table-wrap { padding: 0 40px 40px; }
+        .table-box {
+            background: white; border: 1px solid #e8e4df;
+            border-radius: 12px; overflow: hidden;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: #f8f7f4; border-bottom: 1px solid #e8e4df; }
+        th {
+            padding: 14px 20px; text-align: left;
+            font-size: 0.75rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.06em; color: #999;
+        }
+        td { padding: 16px 20px; border-bottom: 1px solid #f0ece7; font-size: 0.9rem; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #fafaf8; }
+
+        .product-img {
+            width: 56px; height: 56px; border-radius: 8px;
+            object-fit: cover; background: #f0ece7;
+            border: 1px solid #e8e4df;
+        }
+        .img-placeholder {
+            width: 56px; height: 56px; border-radius: 8px;
+            background: #f0ece7; border: 1px solid #e8e4df;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+        }
+        .product-desc { font-weight: 600; font-size: 0.9rem; max-width: 220px; }
+        .badge-cat {
+            background: #f0ece7; color: #555; padding: 3px 10px;
+            border-radius: 100px; font-size: 0.75rem; font-weight: 500;
+            white-space: nowrap;
+        }
+        .price-val { font-weight: 700; color: #e05c2a; }
+        .amount-val { font-weight: 600; }
+        .amount-low { color: #e05c2a; }
+        .date-val { color: #999; font-size: 0.82rem; }
+
+        .actions { display: flex; gap: 8px; white-space: nowrap; }
+        .btn-edit {
+            background: #1a1a1a; color: white; border: none;
+            padding: 7px 16px; border-radius: 8px; font-size: 0.8rem;
+            font-weight: 600; cursor: pointer; text-decoration: none;
+            transition: background 0.2s; font-family: 'Inter', sans-serif;
+        }
+        .btn-edit:hover { background: #333; }
+        .btn-delete {
+            background: none; color: #e05c2a; border: 1px solid #e05c2a;
+            padding: 7px 16px; border-radius: 8px; font-size: 0.8rem;
+            font-weight: 600; cursor: pointer; text-decoration: none;
+            transition: all 0.2s; font-family: 'Inter', sans-serif;
+        }
+        .btn-delete:hover { background: #e05c2a; color: white; }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center; padding: 80px 40px; color: #999;
+        }
+        .empty-icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.4; }
+        .empty-text { font-size: 1rem; margin-bottom: 24px; }
+
+        /* TOAST */
+        .toast {
+            position: fixed; bottom: 24px; right: 24px; z-index: 999;
+            background: #1a1a1a; color: white;
+            border-radius: 10px; padding: 14px 20px; font-size: 0.85rem; font-weight: 500;
+            border-left: 3px solid #22a85a;
+            transform: translateX(120%); transition: transform 0.3s ease;
+        }
+        .toast.show { transform: translateX(0); }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+            z-index: 200; display: none; align-items: center; justify-content: center;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: white; border-radius: 16px; padding: 32px;
+            max-width: 380px; width: 90%; text-align: center;
+        }
+        .modal-icon { font-size: 2.5rem; margin-bottom: 16px; }
+        .modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+        .modal-sub { color: #666; font-size: 0.9rem; margin-bottom: 28px; }
+        .modal-btns { display: flex; gap: 12px; }
+        .modal-cancel {
+            flex: 1; background: none; border: 1px solid #e0dbd4;
+            padding: 12px; border-radius: 8px; font-family: 'Inter', sans-serif;
+            font-size: 0.9rem; cursor: pointer; transition: all 0.2s;
+        }
+        .modal-cancel:hover { border-color: #1a1a1a; }
+        .modal-confirm {
+            flex: 1; background: #e05c2a; color: white; border: none;
+            padding: 12px; border-radius: 8px; font-family: 'Inter', sans-serif;
+            font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.2s;
+        }
+        .modal-confirm:hover { background: #c94d1e; }
+
+        @media (max-width: 768px) {
+            nav { padding: 0 20px; }
+            .nav-links { display: none; }
+            .page-header { padding: 24px 20px; flex-direction: column; gap: 16px; align-items: flex-start; }
+            .stats-bar { padding: 16px 20px; flex-wrap: wrap; }
+            .toolbar { padding: 0 20px 16px; flex-direction: column; gap: 12px; align-items: flex-start; }
+            .table-wrap { padding: 0 20px 32px; }
+            .table-box { overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <div class="modal-icon">🗑️</div>
+        <div class="modal-title">¿Eliminar producto?</div>
+        <div class="modal-sub">Esta acción no se puede deshacer. El producto será eliminado permanentemente.</div>
+        <div class="modal-btns">
+            <button class="modal-cancel" onclick="closeModal()">Cancelar</button>
+            <a class="modal-confirm" id="confirmDeleteBtn" href="#">Eliminar</a>
+        </div>
+    </div>
+</div>
+
+<nav>
+    <a href="/" class="logo">Tienda<span>Sara</span></a>
+    <ul class="nav-links">
+        <li><a href="/">Inicio</a></li>
+        <li><a href="/galeria">Productos</a></li>
+        <li><a href="/carrito">Carrito</a></li>
+        <li><a href="/products" class="active">Admin</a></li>
+    </ul>
+    <div class="nav-right">
+        <a href="/products/create" class="nav-admin">+ Nuevo producto</a>
+    </div>
+</nav>
+
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="/">Inicio</a> <span>›</span> <span>Administración</span>
+        </div>
+        <h1 class="page-title">Gestión de Productos</h1>
+    </div>
+    <a href="/products/create" class="btn-create">+ Crear Producto</a>
+</div>
+
+<div class="stats-bar">
+    <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div>
+            <div class="stat-num" th:text="${products.size()}">0</div>
+            <div class="stat-label">Total productos</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div>
+            <div class="stat-num" th:text="${products.size()}">0</div>
+            <div class="stat-num">—</div>
+            <div class="stat-num">—</div>
+            <div class="stat-label">En stock</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">⚠️</div>
+        <div>
+            <div class="stat-num" th:text="${products.size()}">0</div>
+            <div class="stat-num">—</div>
+            <div class="stat-num">—</div>
+            <div class="stat-label">Sin stock</div>
+        </div>
+    </div>
+</div>
+
+<div class="toolbar">
+    <input type="text" class="search-box" placeholder="Buscar por descripción..." id="searchInput" oninput="filterTable()">
+    <select class="sort-sel" onchange="sortTable(this.value)">
+        <option value="">Ordenar por...</option>
+        <option value="price-asc">Precio: menor a mayor</option>
+        <option value="price-desc">Precio: mayor a menor</option>
+        <option value="amount-asc">Stock: menor a mayor</option>
+    </select>
+</div>
+
+<div class="table-wrap">
+    <div class="table-box">
+        <table id="productsTable">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Imagen</th>
+                <th>Descripción</th>
+                <th>Categoría</th>
+                <th>Marca</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Fecha</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody id="tableBody">
+            <tr th:each="product : ${products}" th:data-desc="${product.description}">
+                <td th:text="${product.id}" style="color:#999; font-size:0.82rem;"></td>
+                <td>
+                    <img th:if="${product.imageFileName != null}"
+                         th:src="@{'/images/' + ${product.imageFileName}}"
+                         class="product-img" alt="producto">
+                    <div th:unless="${product.imageFileName != null}" class="img-placeholder">📦</div>
+                </td>
+                <td>
+                    <div class="product-desc" th:text="${product.description}"></div>
+                </td>
+                <td>
+                        <span class="badge-cat"
+                              th:text="${product.category != null ? product.category.description : 'Sin categoría'}">
+                        </span>
+                </td>
+                <td th:text="${product.mark != null ? product.mark.description : 'Sin marca'}"></td>
+                <td>
+                    <span class="price-val" th:text="'$' + ${product.price}"></span>
+                </td>
+                <td>
+                        <span th:classappend="${product.amount == 0 ? 'amount-low' : 'amount-val'}"
+                              th:text="${product.amount}">
+                        </span>
+                </td>
+                <td>
+                        <span class="date-val"
+                              th:text="${product.createdAt != null ? product.createdAt.toString().substring(0,10) : '—'}">
+                        </span>
+                </td>
+                <td>
+                    <div class="actions">
+                        <a class="btn-edit" th:href="@{/products/edit(id=${product.id})}">Editar</a>
+                        <button class="btn-delete"
+                                th:onclick="'openModal(' + ${product.id} + ')'">
+                            Eliminar
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div th:if="${products.isEmpty()}" class="empty-state">
+            <div class="empty-icon">📦</div>
+            <div class="empty-text">No hay productos registrados todavía</div>
+            <a href="/products/create" class="btn-create">+ Crear primer producto</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function filterTable() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        document.querySelectorAll('#tableBody tr').forEach(row => {
+            const desc = row.dataset.desc?.toLowerCase() || '';
+            row.style.display = desc.includes(query) ? '' : 'none';
+        });
+    }
+
+    function openModal(id) {
+        document.getElementById('confirmDeleteBtn').href = '/products/delete?id=' + id;
+        document.getElementById('modalOverlay').classList.add('show');
+    }
+
+    function closeModal() {
+        document.getElementById('modalOverlay').classList.remove('show');
+    }
+
+    // Cerrar modal al hacer click fuera
+    document.getElementById('modalOverlay').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+
+    function sortTable(val) {
+        const tbody = document.getElementById('tableBody');
+        const rows = [...tbody.querySelectorAll('tr')];
+        if (!val) return;
+        rows.sort((a, b) => {
+            if (val === 'price-asc' || val === 'price-desc') {
+                const pa = parseFloat(a.cells[5].textContent.replace('$','')) || 0;
+                const pb = parseFloat(b.cells[5].textContent.replace('$','')) || 0;
+                return val === 'price-asc' ? pa - pb : pb - pa;
+            }
+            if (val === 'amount-asc') {
+                return (parseInt(a.cells[6].textContent) || 0) - (parseInt(b.cells[6].textContent) || 0);
+            }
+            return 0;
+        });
+        rows.forEach(r => tbody.appendChild(r));
+    }
+</script>
+</body>
+</html>

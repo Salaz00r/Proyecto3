@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiTienda — Nuevo Producto</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f8f7f4; color: #1a1a1a; }
+
+        nav {
+            background: white; border-bottom: 1px solid #e8e4df;
+            padding: 0 40px; height: 60px;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .logo { font-size: 1.2rem; font-weight: 700; color: #1a1a1a; text-decoration: none; }
+        .logo span { color: #e05c2a; }
+        .nav-links { display: flex; gap: 32px; list-style: none; }
+        .nav-links a { text-decoration: none; color: #666; font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+        .nav-links a:hover { color: #1a1a1a; }
+        .nav-links a.active { color: #1a1a1a; font-weight: 600; }
+
+        .page-header { padding: 32px 40px; background: white; border-bottom: 1px solid #e8e4df; }
+        .breadcrumb { display: flex; align-items: center; gap: 6px; color: #999; font-size: 0.8rem; margin-bottom: 8px; }
+        .breadcrumb a { color: #999; text-decoration: none; }
+        .breadcrumb a:hover { color: #1a1a1a; }
+        .page-title { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.01em; }
+
+        .form-wrap { max-width: 760px; margin: 40px auto; padding: 0 24px 60px; }
+
+        .form-box { background: white; border: 1px solid #e8e4df; border-radius: 16px; overflow: hidden; }
+        .form-box-header { padding: 24px 32px; border-bottom: 1px solid #e8e4df; }
+        .form-box-title { font-size: 1rem; font-weight: 700; }
+        .form-box-sub { color: #999; font-size: 0.85rem; margin-top: 2px; }
+        .form-body { padding: 32px; display: flex; flex-direction: column; gap: 24px; }
+
+        .field-group { display: flex; flex-direction: column; gap: 6px; }
+        .field-label { font-size: 0.85rem; font-weight: 600; color: #1a1a1a; }
+        .field-hint { font-size: 0.78rem; color: #999; }
+        .field-input {
+            border: 1.5px solid #e0dbd4; border-radius: 8px; padding: 10px 14px;
+            font-size: 0.9rem; font-family: 'Inter', sans-serif; color: #1a1a1a;
+            background: white; transition: border-color 0.2s; width: 100%;
+        }
+        .field-input:focus { outline: none; border-color: #e05c2a; }
+        .field-input.error { border-color: #e05c2a; background: #fff7f4; }
+        textarea.field-input { resize: vertical; min-height: 100px; }
+        select.field-input { cursor: pointer; }
+
+        .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        .error-msg { color: #e05c2a; font-size: 0.8rem; margin-top: 2px; }
+
+        /* FILE UPLOAD */
+        .file-upload-area {
+            border: 2px dashed #e0dbd4; border-radius: 10px; padding: 32px;
+            text-align: center; cursor: pointer; transition: all 0.2s;
+            background: #fafaf8;
+        }
+        .file-upload-area:hover { border-color: #e05c2a; background: #fff7f4; }
+        .file-upload-area.has-file { border-color: #22a85a; background: #f4fdf7; border-style: solid; }
+        .file-icon { font-size: 2rem; margin-bottom: 8px; }
+        .file-text { font-size: 0.85rem; color: #666; }
+        .file-text strong { color: #e05c2a; }
+        .file-input-hidden { display: none; }
+        .file-name-display { font-size: 0.82rem; color: #22a85a; font-weight: 600; margin-top: 6px; display: none; }
+
+        /* PREVIEW */
+        .img-preview-wrap { display: none; margin-top: 12px; }
+        .img-preview {
+            width: 120px; height: 120px; border-radius: 10px;
+            object-fit: cover; border: 1px solid #e8e4df;
+        }
+
+        /* FORM ACTIONS */
+        .form-actions { display: flex; gap: 12px; justify-content: flex-end; padding: 24px 32px; border-top: 1px solid #e8e4df; }
+        .btn-cancel {
+            background: none; color: #666; border: 1px solid #e0dbd4;
+            padding: 11px 24px; border-radius: 8px; font-size: 0.9rem;
+            cursor: pointer; text-decoration: none; display: inline-block;
+            transition: all 0.2s; font-family: 'Inter', sans-serif;
+        }
+        .btn-cancel:hover { border-color: #1a1a1a; color: #1a1a1a; }
+        .btn-submit {
+            background: #e05c2a; color: white; border: none;
+            padding: 11px 28px; border-radius: 8px; font-size: 0.9rem;
+            font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif;
+            transition: background 0.2s; display: flex; align-items: center; gap: 8px;
+        }
+        .btn-submit:hover { background: #c94d1e; }
+        .btn-submit:disabled { background: #ccc; cursor: default; }
+
+        @media (max-width: 600px) {
+            .field-row { grid-template-columns: 1fr; }
+            nav { padding: 0 20px; }
+            .nav-links { display: none; }
+            .page-header { padding: 24px 20px; }
+            .form-wrap { padding: 0 16px 40px; margin-top: 24px; }
+            .form-body { padding: 20px; }
+            .form-actions { padding: 16px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="/" class="logo">Tienda<span>Sara</span></a>
+    <ul class="nav-links">
+        <li><a href="/">Inicio</a></li>
+        <li><a href="/galeria">Productos</a></li>
+        <li><a href="/carrito">Carrito</a></li>
+        <li><a href="/products" class="active">Admin</a></li>
+    </ul>
+</nav>
+
+<div class="page-header">
+    <div class="breadcrumb">
+        <a href="/">Inicio</a> <span>›</span>
+        <a href="/products">Administración</a> <span>›</span>
+        <span>Nuevo producto</span>
+    </div>
+    <h1 class="page-title">Crear nuevo producto</h1>
+</div>
+
+<div class="form-wrap">
+    <div class="form-box">
+        <div class="form-box-header">
+            <div class="form-box-title">Información del producto</div>
+            <div class="form-box-sub">Todos los campos marcados son obligatorios</div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" th:object="${productDto}" id="productForm">
+            <div class="form-body">
+
+                <div class="field-group">
+                    <label class="field-label">Descripción</label>
+                    <textarea class="field-input" th:field="*{description}"
+                              placeholder="Ej. Monitor Samsung 24 pulgadas Full HD..."
+                              th:classappend="${#fields.hasErrors('description')} ? 'error' : ''"></textarea>
+                    <p th:if="${#fields.hasErrors('description')}" class="error-msg"
+                       th:errors="*{description}"></p>
+                </div>
+
+                <div class="field-row">
+                    <div class="field-group">
+                        <label class="field-label">Precio</label>
+                        <span class="field-hint">En pesos mexicanos</span>
+                        <input type="number" step="0.01" min="0" class="field-input"
+                               th:field="*{price}" placeholder="0.00"
+                               th:classappend="${#fields.hasErrors('price')} ? 'error' : ''">
+                        <p th:if="${#fields.hasErrors('price')}" class="error-msg"
+                           th:errors="*{price}"></p>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Cantidad en stock</label>
+                        <span class="field-hint">Unidades disponibles</span>
+                        <input type="number" min="0" class="field-input"
+                               th:field="*{amount}" placeholder="0"
+                               th:classappend="${#fields.hasErrors('amount')} ? 'error' : ''">
+                        <p th:if="${#fields.hasErrors('amount')}" class="error-msg"
+                           th:errors="*{amount}"></p>
+                    </div>
+                </div>
+
+                <div class="field-row">
+                    <div class="field-group">
+                        <label class="field-label">Categoría</label>
+                        <select class="field-input" th:field="*{categoryId}" required>
+                            <option value="0">Selecciona una categoría</option>
+                            <option th:each="category : ${categories}"
+                                    th:value="${category.id}"
+                                    th:text="${category.description}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Marca</label>
+                        <select class="field-input" th:field="*{markId}" required>
+                            <option value="0">Selecciona una marca</option>
+                            <option th:each="mark : ${marks}"
+                                    th:value="${mark.id}"
+                                    th:text="${mark.description}">
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Imagen del producto</label>
+                    <div class="file-upload-area" onclick="document.getElementById('fileInput').click()" id="uploadArea">
+                        <div class="file-icon">🖼️</div>
+                        <div class="file-text">Haz clic o arrastra una imagen aquí<br><strong>JPG, PNG o WebP</strong> — máx. 5MB</div>
+                        <div class="file-name-display" id="fileNameDisplay"></div>
+                    </div>
+                    <input type="file" id="fileInput" class="file-input-hidden"
+                           th:field="*{imageFile}" accept="image/*"
+                           onchange="handleFile(this)">
+                    <div class="img-preview-wrap" id="previewWrap">
+                        <img id="imgPreview" class="img-preview" src="" alt="Vista previa">
+                    </div>
+                    <p th:if="${#fields.hasErrors('imageFile')}" class="error-msg"
+                       th:errors="*{imageFile}"></p>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <a href="/products" class="btn-cancel">Cancelar</a>
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    💾 Guardar producto
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function handleFile(input) {
+        const file = input.files[0];
+        if (!file) return;
+        const area = document.getElementById('uploadArea');
+        const nameDisplay = document.getElementById('fileNameDisplay');
+        const previewWrap = document.getElementById('previewWrap');
+        const preview = document.getElementById('imgPreview');
+
+        area.classList.add('has-file');
+        nameDisplay.style.display = 'block';
+        nameDisplay.textContent = '✓ ' + file.name;
+
+        const reader = new FileReader();
+        reader.onload = e => {
+            preview.src = e.target.result;
+            previewWrap.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // Drag & drop
+    const uploadArea = document.getElementById('uploadArea');
+    uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.style.borderColor = '#e05c2a'; });
+    uploadArea.addEventListener('dragleave', () => { uploadArea.style.borderColor = ''; });
+    uploadArea.addEventListener('drop', e => {
+        e.preventDefault();
+        const dt = e.dataTransfer;
+        const fileInput = document.getElementById('fileInput');
+        fileInput.files = dt.files;
+        handleFile(fileInput);
+    });
+
+    // Submit loading state
+    document.getElementById('productForm').addEventListener('submit', () => {
+        const btn = document.getElementById('submitBtn');
+        btn.textContent = '⏳ Guardando...';
+        btn.disabled = true;
+    });
+</script>
+</body>
+</html>

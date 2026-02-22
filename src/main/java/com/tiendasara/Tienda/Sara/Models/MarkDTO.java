@@ -1,0 +1,17 @@
+package com.tiendasara.Tienda.Sara.Models;
+import jakarta.validation.constraints.*;
+
+public class MarkDTO {
+
+    @Size(min = 10, message = "The description should be at least 10")
+    @Size(max = 2000, message = "The description cannot 2000 characters")
+    private String description;
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+}
